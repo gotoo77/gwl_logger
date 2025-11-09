@@ -1,0 +1,67 @@
+{
+  "project": {
+    "name": "my-python-app",
+    "type": "python",
+    "icon": "🐍"
+  },
+  "menus": {
+    "main": {
+      "title": "Menu Principal",
+      "items": [
+        {"label": "Run", "icon": "🚀", "key": "r", "submenu": "run"},
+        {"label": "Tests", "icon": "🧪", "key": "t", "submenu": "test"},
+        {"label": "Lint", "icon": "✨", "key": "l", "submenu": "lint"},
+        {"label": "Install", "icon": "📦", "key": "i", "submenu": "install"},
+        {"label": "Clean", "icon": "🧹", "key": "c", "submenu": "clean"},
+        {"label": "Quitter", "icon": "🚪", "key": "q", "action": "exit"}
+      ]
+    },
+    "run": {
+      "title": "🚀 Run",
+      "items": [
+        {"label": "Run main", "icon": "▶️", "key": "m", "command": "python main.py", "desc": "Lance l'application principale"},
+        {"label": "Run script", "icon": "📜", "key": "s", "command": "python -m src.app", "desc": "Lance via module"},
+        {"label": "Run dev", "icon": "🔥", "key": "d", "command": "python -m flask run --debug", "desc": "Mode développement"},
+        {"label": "Run prod", "icon": "🚀", "key": "p", "command": "gunicorn app:app", "desc": "Mode production"}
+      ]
+    },
+    "test": {
+      "title": "🧪 Tests",
+      "items": [
+        {"label": "Pytest", "icon": "🧪", "key": "p", "command": "pytest", "desc": "Lance tous les tests"},
+        {"label": "Pytest verbose", "icon": "📢", "key": "v", "command": "pytest -v", "desc": "Mode verbeux"},
+        {"label": "Coverage", "icon": "📊", "key": "c", "command": "pytest --cov=src --cov-report=html", "desc": "Avec couverture"},
+        {"label": "Test file", "icon": "📝", "key": "f", "command": "pytest tests/test_main.py", "desc": "Un fichier"}
+      ]
+    },
+    "lint": {
+      "title": "✨ Lint & Format",
+      "items": [
+        {"label": "Black", "icon": "⚫", "key": "b", "command": "black .", "desc": "Formateur de code"},
+        {"label": "Black check", "icon": "🔍", "key": "c", "command": "black --check .", "desc": "Vérifier sans modifier"},
+        {"label": "Flake8", "icon": "🔎", "key": "f", "command": "flake8 src/", "desc": "Linter"},
+        {"label": "MyPy", "icon": "🔬", "key": "m", "command": "mypy src/", "desc": "Type checker"},
+        {"label": "Ruff", "icon": "⚡", "key": "r", "command": "ruff check .", "desc": "Linter ultra-rapide"},
+        {"label": "Ruff fix", "icon": "🔧", "key": "x", "command": "ruff check --fix .", "desc": "Auto-fix"}
+      ]
+    },
+    "install": {
+      "title": "📦 Installation",
+      "items": [
+        {"label": "pip install", "icon": "📦", "key": "i", "command": "pip install -r requirements.txt", "desc": "Installer dépendances"},
+        {"label": "pip dev", "icon": "🛠️", "key": "d", "command": "pip install -r requirements-dev.txt", "desc": "Dépendances dev"},
+        {"label": "pip editable", "icon": "🔗", "key": "e", "command": "pip install -e .", "desc": "Mode éditable"},
+        {"label": "poetry install", "icon": "📚", "key": "p", "command": "poetry install", "desc": "Avec Poetry"}
+      ]
+    },
+    "clean": {
+      "title": "🧹 Clean",
+      "items": [
+        {"label": "__pycache__", "icon": "🗑️", "key": "p", "command": "find . -type d -name __pycache__ -exec rm -rf {} +", "desc": "Supprimer pycache"},
+        {"label": "*.pyc", "icon": "🗑️", "key": "c", "command": "find . -name '*.pyc' -delete", "desc": "Supprimer .pyc"},
+        {"label": ".pytest_cache", "icon": "🧪", "key": "t", "command": "rm -rf .pytest_cache", "desc": "Cache pytest"},
+        {"label": "Tout nettoyer", "icon": "💣", "key": "a", "command": "find . -type d -name __pycache__ -exec rm -rf {} + && rm -rf .pytest_cache .mypy_cache .ruff_cache", "desc": "Nettoyage complet"}
+      ]
+    }
+  }
+}

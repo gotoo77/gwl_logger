@@ -1,0 +1,36 @@
+# ===============================================================
+#  cbindgen.toml - compatible cbindgen 0.29.x
+# ===============================================================
+
+language = "C"
+include_guard = "GWL_LOGGER_H"
+pragma_once = true
+cpp_compat = false   # ⚠️ on le gère à la main
+no_includes = false
+includes = ["stdbool.h"]
+
+header = """
+/**
+ * ==============================================================
+ *  GWL Logger FFI (auto-generated)
+ *  Build: Cargo + cbindgen
+ *  Compatible C / C++
+ * ==============================================================
+ */
+"""
+
+[parse]
+expand = ["ffi"]
+
+[defines]
+# ✅ Déclare la feature "ffi" comme active
+"feature = \"ffi\"" = "1"
+
+# (optionnel mais propre)
+"target_os = \"windows\"" = "_WIN32"
+"target_os = \"linux\"" = "__linux__"
+
+[export]
+item_types = ["functions"]
+include = ["gwl_logger_init", "gwl_logger_*"]
+renaming_overrides_prefixing = true

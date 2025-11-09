@@ -1,0 +1,46 @@
+# Rust
+/target/
+Cargo.lock
+**/*.rs.bk
+*.pdb
+
+# Backup files
+*.backup
+*.bak
+*.swp
+*.swo
+*~
+
+# IDEs
+.vscode/
+.idea/
+*.iml
+.DS_Store
+
+# Python (pour devmenu.py)
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+env/
+
+# Logs de test
+/tmp/*.log
+*.log
+
+# Documentation générée
+/target/doc/
+
+# Coverage
+*.profraw
+*.profdata
+/target/coverage/
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Warp terminal (si utilisé)
+.warp/

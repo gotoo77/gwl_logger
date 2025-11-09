@@ -1,0 +1,15 @@
+{
+  "default_level": "info",
+  "console": {
+    "enabled": true,
+    "level": "info"
+  },
+  "file": {
+    "enabled": true,
+    "level": "debug",
+    "path": "/tmp/gwl_logger_example.log"
+  },
+  "syslog": {
+    "enabled": false
+  }
+}

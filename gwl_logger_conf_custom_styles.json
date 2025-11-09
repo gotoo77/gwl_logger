@@ -1,0 +1,16 @@
+{
+  "default_level": "trace",
+  "timestamp_format": "%H:%M:%S",
+  "level_style": "short",
+  "level_delimiter": "{}",
+  "console": {
+    "enabled": true,
+    "level": "trace",
+    "facility": "color"
+  },
+  "file": {
+    "enabled": true,
+    "level": "debug",
+    "path": "/tmp/custom_styles.log"
+  }
+}

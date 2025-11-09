@@ -1,0 +1,220 @@
+{
+  "project": {
+    "name": "gwl_logger",
+    "type": "rust",
+    "icon": "🦀",
+    "lang": "fr"
+  },
+  "i18n": {
+    "fr": {
+      "HELP": "↑↓:Naviguer | ←:Retour | →:Entrer | Entrée:Exécuter | q:Quitter | Lettre:Raccourci",
+      "TOO_SMALL": "Terminal trop petit (min 80x20)",
+      "SUCCESS": "Succès !",
+      "FAILURE": "Échec (code {code})",
+      "POWER_ERR": "PowerShell introuvable.",
+      "PS_ADAPT": "⚙️ Adaptation Windows → PowerShell :",
+      "EXAMPLES_LIST": "Exemples disponibles",
+      "EXAMPLES_NONE": "Aucun exemple trouvé dans ./examples/",
+      "PRESS_ENTER": "Appuyez sur Entrée...",
+      "QUIT": "Au revoir!",
+      "FATAL_ERROR": "Erreur fatale : {error}",
+      "RUN_ALL": "Exécution de tous les exemples",
+      "RUN_TESTS_ALL": "Exécution de tous les tests"
+    },
+    "en": {
+      "HELP": "↑↓:Navigate | ←:Back | →:Enter | Enter:Run | q:Quit | Key:Shortcut",
+      "TOO_SMALL": "Terminal too small (min 80x20)",
+      "SUCCESS": "Success!",
+      "FAILURE": "Failed (code {code})",
+      "POWER_ERR": "PowerShell not found.",
+      "PS_ADAPT": "⚙️ Windows → PowerShell adaptation:",
+      "EXAMPLES_LIST": "Available Examples",
+      "EXAMPLES_NONE": "No examples found in ./examples/",
+      "PRESS_ENTER": "Press Enter...",
+      "QUIT": "Bye!",
+      "FATAL_ERROR": "Fatal error: {error}",
+      "RUN_ALL": "Running all examples",
+      "RUN_TESTS_ALL": "Running all tests"
+    }
+  },
+  "menus": {
+    "main": {
+      "title": "Menu Principal",
+      "items": [
+        { "label": "Build", "icon": "🔨", "key": "b", "submenu": "build" },
+        { "label": "Tests", "icon": "🧪", "key": "t", "submenu": "test" },
+        { "label": "Run", "icon": "🚀", "key": "r", "submenu": "run" },
+        { "label": "Utility", "icon": "🔍", "key": "c", "submenu": "utility" },
+        { "label": "Clean", "icon": "🧹", "key": "n", "submenu": "clean" },
+        { "label": "Info", "icon": "📊", "key": "i", "action": "info" },
+        { "label": "Quitter", "icon": "🚪", "key": "q", "action": "exit" }
+      ]
+    },
+    "build": {
+      "title": "🔨 Build Options",
+      "items": [
+        {
+          "label": "Build debug",
+          "icon": "🔨",
+          "key": "d",
+          "command": "cargo build",
+          "desc": "Compile en mode debug (rapide, non optimisé)"
+        },
+        {
+          "label": "Build release",
+          "icon": "⚡",
+          "key": "r",
+          "command": "cargo build --release",
+          "desc": "Compile optimisé pour production"
+        },
+        {
+          "label": "Build release (ffi)",
+          "icon": "⚡",
+          "key": "r",
+          "command": "cargo build --release --features ffi",
+          "desc": "Compile optimisé pour production + support FFI C/C++"
+        },
+        {
+          "label": "Build avec warnings",
+          "icon": "⚠️",
+          "key": "w",
+          "command": "RUSTFLAGS='-W warnings' cargo build",
+          "desc": "Build avec tous les warnings activés"
+        },
+        {
+          "label": "Clean + rebuild",
+          "icon": "🔄",
+          "key": "c",
+          "command": "cargo clean && cargo build",
+          "desc": "Supprime target/ puis rebuild"
+        },
+        {
+          "label": "Build examples",
+          "icon": "📦",
+          "key": "e",
+          "command": "cargo build --examples",
+          "desc": "Compile tous les fichiers examples/"
+        }
+      ]
+    }, 
+    "run": {
+      "title": "🚀 Run Options",
+      "items": [
+        {
+          "label": "Tous",
+          "icon": "📋",
+          "key": "a",
+          "action": "run_all_examples",
+          "desc": "Lance tous les examples disponibles"
+        },
+        {
+          "label": "Choisir exemple",
+          "icon": "🎯",
+          "key": "c",
+          "action": "choose_example",
+          "desc": "Sélectionner et lancer un exemple"
+        }
+      ]
+    },
+    "utility": {
+  "title": "🔍 Check & Lint",
+  "items": [
+    {
+      "label": "Cargo check",
+      "icon": "✅",
+      "key": "c",
+      "command": "cargo check",
+      "desc": "Vérification rapide du code (sans générer binaire)"
+    },
+    {
+      "label": "Clippy",
+      "icon": "📎",
+      "key": "l",
+      "command": "cargo clippy -- -W clippy::all",
+      "desc": "Linter Rust avec suggestions d'amélioration"
+    },
+    {
+      "label": "Format code",
+      "icon": "🎨",
+      "key": "f",
+      "command": "cargo fmt --all",
+      "desc": "Formate automatiquement tout le code (lib, tests, exemples, benches, build.rs, etc.)"
+    },
+    {
+      "label": "Vérif format",
+      "icon": "🔍",
+      "key": "v",
+      "command": "cargo fmt --check",
+      "desc": "Vérifie le formatage sans modifier"
+    },
+    {
+      "label": "Générer doc",
+      "icon": "📚",
+      "key": "d",
+      "command": "cargo doc --open",
+      "desc": "Génère et ouvre la documentation"
+    },
+    {
+      "label": "Cargo tree",
+      "icon": "📦",
+      "key": "t",
+      "command": "cargo tree",
+      "desc": "Affiche l'arbre des dépendances"
+    }
+  ]
+  },
+  "clean": {
+    "title": "🧹 Clean Options",
+    "items": [
+      {
+        "label": "cargo clean",
+        "icon": "🗑️",
+        "key": "c",
+        "command": "cargo clean",
+        "desc": "Supprime le dossier target/"
+      },
+      {
+        "label": "Supprimer logs",
+        "icon": "📝",
+        "key": "l",
+        "command": "rm -f /tmp/gwl_*.log",
+        "desc": "Nettoie les fichiers de logs de test"
+      },
+      {
+        "label": "Clean + rebuild",
+        "icon": "🔄",
+        "key": "r",
+        "command": "cargo clean && cargo build",
+        "desc": "Nettoyage complet puis rebuild"
+      },
+      {
+        "label": "Clean complet",
+        "icon": "💣",
+        "key": "a",
+        "command": "cargo clean && rm -f /tmp/gwl_*.log",
+        "desc": "Supprime target/ et tous les logs"
+      }
+    ]
+  },
+
+    "test": {
+      "title": "🧪 Tests Options",
+      "items": [
+        {
+          "label": "Tous les tests",
+          "icon": "🧪",
+          "key": "a",
+          "command": "cargo test",
+          "desc": "Lance tous les tests du projet"
+        },
+        {
+          "label": "Choisir test",
+          "icon": "🎯",
+          "key": "x",
+          "action": "choose_test",
+          "desc": "Sélectionner et lancer un test d'intégration"
+        }
+      ]
+    }
+  }
+}

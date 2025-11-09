@@ -1,0 +1,35 @@
+{
+  "default_level": "debug",
+  "timestamp_format": "%Y-%m-%d %H:%M:%S",
+  "level_style": "short",
+  "level_delimiter": "{}",
+  "console": {
+    "enabled": true,
+    "level": "debug",
+    "facility": "color", 
+    "path": null
+  },
+  "file": {
+    "enabled": true,
+    "level": "debug",
+    "path": "/tmp/test_logger.log",
+    "facility": null
+  },
+  "syslog": {
+    "enabled": false,
+    "level": "info",
+    "facility": "local5",
+    "path": null
+  },
+  "colors": {
+    "emerg":  "\u001b[1;37;41m",
+    "alert":  "\u001b[1;37;41m",
+    "crit":   "\u001b[91m",
+    "error":  "\u001b[91m",
+    "warn":   "\u001b[93m",
+    "notice": "\u001b[94m",
+    "info":   "\u001b[92m",
+    "debug":  "\u001b[37m",
+    "trace":  "\u001b[95m"
+  }
+}

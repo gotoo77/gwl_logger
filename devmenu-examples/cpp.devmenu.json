@@ -1,0 +1,54 @@
+{
+  "project": {
+    "name": "my-cpp-app",
+    "type": "cpp",
+    "icon": "⚡"
+  },
+  "menus": {
+    "main": {
+      "title": "Menu Principal",
+      "items": [
+        {"label": "Build", "icon": "🔨", "key": "b", "submenu": "build"},
+        {"label": "Run", "icon": "🚀", "key": "r", "submenu": "run"},
+        {"label": "Tests", "icon": "🧪", "key": "t", "submenu": "test"},
+        {"label": "Clean", "icon": "🧹", "key": "c", "submenu": "clean"},
+        {"label": "Quitter", "icon": "🚪", "key": "q", "action": "exit"}
+      ]
+    },
+    "build": {
+      "title": "🔨 Build",
+      "items": [
+        {"label": "CMake configure", "icon": "⚙️", "key": "c", "command": "cmake -B build", "desc": "Configure projet"},
+        {"label": "Build debug", "icon": "🔨", "key": "d", "command": "cmake --build build", "desc": "Compile debug"},
+        {"label": "Build release", "icon": "⚡", "key": "r", "command": "cmake --build build --config Release", "desc": "Compile release"},
+        {"label": "Build parallel", "icon": "🚀", "key": "p", "command": "cmake --build build -j$(nproc)", "desc": "Compilation parallèle"},
+        {"label": "Rebuild", "icon": "🔄", "key": "x", "command": "rm -rf build && cmake -B build && cmake --build build", "desc": "Rebuild complet"}
+      ]
+    },
+    "run": {
+      "title": "🚀 Run",
+      "items": [
+        {"label": "Run app", "icon": "▶️", "key": "r", "command": "./build/myapp", "desc": "Lance l'application"},
+        {"label": "Run avec args", "icon": "📋", "key": "a", "command": "./build/myapp --verbose", "desc": "Avec arguments"},
+        {"label": "Valgrind", "icon": "🔍", "key": "v", "command": "valgrind --leak-check=full ./build/myapp", "desc": "Détection fuites mémoire"},
+        {"label": "GDB", "icon": "🐛", "key": "g", "command": "gdb ./build/myapp", "desc": "Debugger"}
+      ]
+    },
+    "test": {
+      "title": "🧪 Tests",
+      "items": [
+        {"label": "CTest", "icon": "🧪", "key": "t", "command": "cd build && ctest", "desc": "Lance tous les tests"},
+        {"label": "CTest verbose", "icon": "📢", "key": "v", "command": "cd build && ctest --verbose", "desc": "Mode verbeux"},
+        {"label": "Run test bin", "icon": "🎯", "key": "r", "command": "./build/tests/test_main", "desc": "Binaire de test direct"}
+      ]
+    },
+    "clean": {
+      "title": "🧹 Clean",
+      "items": [
+        {"label": "Clean build", "icon": "🗑️", "key": "c", "command": "cmake --build build --target clean", "desc": "Nettoie build/"},
+        {"label": "Remove build/", "icon": "💣", "key": "r", "command": "rm -rf build", "desc": "Supprime build/ complètement"},
+        {"label": "Clean + rebuild", "icon": "🔄", "key": "x", "command": "rm -rf build && cmake -B build && cmake --build build", "desc": "Clean et recompile"}
+      ]
+    }
+  }
+}

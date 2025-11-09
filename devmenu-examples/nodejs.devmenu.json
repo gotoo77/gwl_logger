@@ -1,0 +1,61 @@
+{
+  "project": {
+    "name": "my-node-app",
+    "type": "nodejs",
+    "icon": "🟢"
+  },
+  "menus": {
+    "main": {
+      "title": "Menu Principal",
+      "items": [
+        {"label": "Dev", "icon": "🚀", "key": "d", "submenu": "dev"},
+        {"label": "Build", "icon": "🔨", "key": "b", "submenu": "build"},
+        {"label": "Tests", "icon": "🧪", "key": "t", "submenu": "test"},
+        {"label": "Lint", "icon": "✨", "key": "l", "submenu": "lint"},
+        {"label": "Clean", "icon": "🧹", "key": "c", "submenu": "clean"},
+        {"label": "Quitter", "icon": "🚪", "key": "q", "action": "exit"}
+      ]
+    },
+    "dev": {
+      "title": "🚀 Développement",
+      "items": [
+        {"label": "Dev server", "icon": "🔥", "key": "d", "command": "npm run dev", "desc": "Lance serveur dev avec hot-reload"},
+        {"label": "Start", "icon": "▶️", "key": "s", "command": "npm start", "desc": "Démarre l'application"},
+        {"label": "Watch", "icon": "👀", "key": "w", "command": "npm run watch", "desc": "Mode watch (recompile auto)"}
+      ]
+    },
+    "build": {
+      "title": "🔨 Build",
+      "items": [
+        {"label": "Build", "icon": "🔨", "key": "b", "command": "npm run build", "desc": "Build production"},
+        {"label": "Build dev", "icon": "🛠️", "key": "d", "command": "npm run build:dev", "desc": "Build développement"},
+        {"label": "Type check", "icon": "🔍", "key": "t", "command": "npm run type-check", "desc": "Vérification TypeScript"}
+      ]
+    },
+    "test": {
+      "title": "🧪 Tests",
+      "items": [
+        {"label": "Tous", "icon": "🧪", "key": "a", "command": "npm test", "desc": "Lance tous les tests"},
+        {"label": "Watch", "icon": "👀", "key": "w", "command": "npm test -- --watch", "desc": "Tests en mode watch"},
+        {"label": "Coverage", "icon": "📊", "key": "c", "command": "npm test -- --coverage", "desc": "Avec couverture de code"},
+        {"label": "E2E", "icon": "🌐", "key": "e", "command": "npm run test:e2e", "desc": "Tests end-to-end"}
+      ]
+    },
+    "lint": {
+      "title": "✨ Lint & Format",
+      "items": [
+        {"label": "ESLint", "icon": "🔍", "key": "l", "command": "npm run lint", "desc": "Linter JavaScript/TypeScript"},
+        {"label": "ESLint fix", "icon": "🔧", "key": "f", "command": "npm run lint:fix", "desc": "Correction automatique"},
+        {"label": "Prettier", "icon": "🎨", "key": "p", "command": "npm run format", "desc": "Formate le code"}
+      ]
+    },
+    "clean": {
+      "title": "🧹 Clean",
+      "items": [
+        {"label": "node_modules", "icon": "📦", "key": "n", "command": "rm -rf node_modules", "desc": "Supprime node_modules/"},
+        {"label": "dist", "icon": "🗑️", "key": "d", "command": "rm -rf dist", "desc": "Supprime dossier de build"},
+        {"label": "Reinstall", "icon": "🔄", "key": "r", "command": "rm -rf node_modules && npm install", "desc": "Réinstalle dépendances"}
+      ]
+    }
+  }
+}
