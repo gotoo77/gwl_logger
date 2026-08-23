@@ -90,6 +90,8 @@ macro_rules! gwl_trace {
 ///         facility: Some("no_color".into()),
 ///         path: None,
 ///     }),
+///     file: None,
+///     syslog: None,
 ///     ..Default::default()
 /// };
 ///
