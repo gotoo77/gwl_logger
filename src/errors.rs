@@ -9,10 +9,7 @@ pub enum LoggerError {
     ConfigParse(#[from] serde_json::Error),
 
     #[error("Niveau de log invalide pour {target}: {level}")]
-    InvalidLevel {
-        target: &'static str,
-        level: String,
-    },
+    InvalidLevel { target: &'static str, level: String },
 
     #[error("Le fichier de log est activé mais aucun chemin n'est configuré")]
     MissingFilePath,
