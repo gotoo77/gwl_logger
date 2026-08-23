@@ -2,7 +2,7 @@
 
 mod common;
 use common::{make_config, setup_logger, TempLog};
-use gwl_logger::{Level, Logger, LoggerError, LoggerConfig, TargetConfig};
+use gwl_logger::{Level, Logger, LoggerConfig, LoggerError, TargetConfig};
 use std::fs;
 
 #[test]
