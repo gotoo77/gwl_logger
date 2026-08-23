@@ -4,6 +4,7 @@ mod common;
 use common::{make_config, setup_logger, TempLog};
 use gwl_logger::{Level, Logger, LoggerConfig, LoggerError, TargetConfig};
 use std::fs;
+use std::path::Path;
 
 #[test]
 fn test_logger_init_with_config() {
@@ -105,6 +106,24 @@ fn test_logger_custom_timestamp() {
     let logger = Logger::init("custom_ts", cfg).expect("Logger init failed");
 
     logger.info("Custom timestamp format works");
+}
+
+#[test]
+fn default_config_uses_platform_temp_log_path() {
+    let cfg = LoggerConfig::default();
+    let path = cfg
+        .file
+        .as_ref()
+        .and_then(|file| file.path.as_deref())
+        .expect("default file target should expose a path")
+        .to_string();
+
+    assert!(Path::new(&path).starts_with(std::env::temp_dir()));
+
+    let logger = Logger::init("default_config", cfg)
+        .expect("default logger config should initialize on the current platform");
+    drop(logger);
+    let _ = fs::remove_file(path);
 }
 
 #[test]
