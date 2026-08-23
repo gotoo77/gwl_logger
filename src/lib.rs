@@ -131,6 +131,13 @@ impl LoggerConfig {
         c.insert("trace".into(), "\u{001b}[90m".into());
         c
     }
+
+    fn default_log_path() -> String {
+        std::env::temp_dir()
+            .join("gwl_logger_default.log")
+            .to_string_lossy()
+            .into_owned()
+    }
 }
 
 impl Default for LoggerConfig {
@@ -150,7 +157,7 @@ impl Default for LoggerConfig {
                 enabled: true,
                 level: Some("debug".into()),
                 facility: None,
-                path: Some("/tmp/gwl_logger_default.log".into()),
+                path: Some(Self::default_log_path()),
             }),
             syslog: Some(TargetConfig {
                 enabled: false,
@@ -333,8 +340,13 @@ impl Logger {
             }
         }
 
-        eprintln!("[gwl_logger] ⚠️ Aucun fichier de configuration trouvé — fallback sur /tmp/gwl_logger_default.log");
-        Self::from_config(prog, LoggerConfig::default())
+        let default = LoggerConfig::default();
+        if let Some(path) = default.file.as_ref().and_then(|file| file.path.as_deref()) {
+            eprintln!(
+                "[gwl_logger] ⚠️ Aucun fichier de configuration trouvé — fallback sur {path}"
+            );
+        }
+        Self::from_config(prog, default)
     }
 
     pub fn init(prog: &str, cfg: LoggerConfig) -> Result<Self> {
