@@ -20,9 +20,8 @@ cfg_if! {
 
 // === Sous-modules ===
 pub mod errors;
-mod macros; // ✅ rendre public ici, au lieu de l’importer + reexporter
+mod macros;
 
-// ✅ Réexport propre pour les utilisateurs externes
 pub use errors::{LoggerError, Result};
 
 #[cfg(feature = "ffi")]
@@ -33,7 +32,7 @@ static GLOBAL_LOGGER: OnceCell<Logger> = OnceCell::new();
 
 impl Logger {
     pub fn init_global(cfg: LoggerConfig) -> Result<()> {
-        let logger = Self::from_config("app".into(), cfg);
+        let logger = Self::from_config("app".into(), cfg)?;
         GLOBAL_LOGGER
             .set(logger)
             .map_err(|_| LoggerError::AlreadyInitialized)
@@ -85,7 +84,7 @@ impl LoggerBuilder {
     }
 
     pub fn build(self) -> Result<Logger> {
-        Ok(Logger::from_config(self.prog, self.cfg))
+        Logger::from_config(self.prog, self.cfg)
     }
 }
 
@@ -108,8 +107,8 @@ pub struct LoggerConfig {
     #[allow(dead_code)]
     pub default_level: Option<String>,
     pub timestamp_format: Option<String>,
-    pub level_style: Option<String>,     // "full" ou "short"
-    pub level_delimiter: Option<String>, // "[]", "{}", "()"
+    pub level_style: Option<String>,
+    pub level_delimiter: Option<String>,
     pub console: Option<TargetConfig>,
     pub file: Option<TargetConfig>,
     pub syslog: Option<TargetConfig>,
@@ -129,8 +128,15 @@ impl LoggerConfig {
         c.insert("notice".into(), "\u{001b}[94m".into());
         c.insert("info".into(), "\u{001b}[92m".into());
         c.insert("debug".into(), "\u{001b}[37m".into());
-        c.insert("trace".into(), "\u{001b}[90m".into()); // gris
+        c.insert("trace".into(), "\u{001b}[90m".into());
         c
+    }
+
+    fn default_log_path() -> String {
+        std::env::temp_dir()
+            .join("gwl_logger_default.log")
+            .to_string_lossy()
+            .into_owned()
     }
 }
 
@@ -151,7 +157,7 @@ impl Default for LoggerConfig {
                 enabled: true,
                 level: Some("debug".into()),
                 facility: None,
-                path: Some("/tmp/gwl_logger_default.log".into()),
+                path: Some(Self::default_log_path()),
             }),
             syslog: Some(TargetConfig {
                 enabled: false,
@@ -184,21 +190,21 @@ pub enum LevelStyle {
 }
 
 impl std::str::FromStr for Level {
-    type Err = ();
+    type Err = String;
 
     fn from_str(s: &str) -> std::result::Result<Level, Self::Err> {
-        Ok(match s.to_ascii_lowercase().as_str() {
-            "0" | "emerg" | "emergency" => Level::Emerg,
-            "1" | "alert" => Level::Alert,
-            "2" | "crit" | "critical" => Level::Crit,
-            "3" | "error" | "err" => Level::Error,
-            "4" | "warn" | "warning" => Level::Warn,
-            "5" | "notice" => Level::Notice,
-            "6" | "info" | "information" => Level::Info,
-            "7" | "debug" => Level::Debug,
-            "8" | "trace" | "verbose" => Level::Trace,
-            _ => Level::Info,
-        })
+        match s.to_ascii_lowercase().as_str() {
+            "0" | "emerg" | "emergency" => Ok(Level::Emerg),
+            "1" | "alert" => Ok(Level::Alert),
+            "2" | "crit" | "critical" => Ok(Level::Crit),
+            "3" | "error" | "err" => Ok(Level::Error),
+            "4" | "warn" | "warning" => Ok(Level::Warn),
+            "5" | "notice" => Ok(Level::Notice),
+            "6" | "info" | "information" => Ok(Level::Info),
+            "7" | "debug" => Ok(Level::Debug),
+            "8" | "trace" | "verbose" => Ok(Level::Trace),
+            _ => Err(s.to_string()),
+        }
     }
 }
 
@@ -245,14 +251,13 @@ impl Level {
 
 impl fmt::Display for Level {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        // Utilise ton format complet par défaut (ou short si tu veux)
         write!(f, "{}", self.as_str_full().to_lowercase())
     }
 }
 
 #[cfg(unix)]
 #[derive(Clone)]
-#[allow(dead_code)] // Structure préparatoire : conserver pour future intégration du support syslog natif
+#[allow(dead_code)]
 struct SyslogData {
     min_syslog: Level,
     writer: Option<Arc<Mutex<cfg_if_syslog::Writer>>>,
@@ -275,20 +280,32 @@ pub struct Logger {
     syslog: Option<(Level, Option<Arc<Mutex<cfg_if_syslog::Writer>>>)>,
 }
 
-// Wrapper type pour compatibilité `cfg_if!`
-// Définit un alias commun `Writer` utilisable quelle que soit la plateforme
-#[allow(dead_code)] // évite le warning si non utilisé (Windows)
+#[allow(dead_code)]
 mod cfg_if_syslog {
     use super::*;
     cfg_if! {
         if #[cfg(unix)] {
-            // Sous Unix, on garde la vraie structure syslog
             pub type Writer = SysLogger<syslog::LoggerBackend, Formatter3164>;
         } else {
-            // Sous Windows : stub vide, future compatibilité Event Log
             #[allow(dead_code)]
             pub type Writer = ();
         }
+    }
+}
+
+fn configured_level(
+    value: Option<&String>,
+    fallback: Level,
+    target: &'static str,
+) -> Result<Level> {
+    match value {
+        Some(value) => value
+            .parse::<Level>()
+            .map_err(|_| LoggerError::InvalidLevel {
+                target,
+                level: value.clone(),
+            }),
+        None => Ok(fallback),
     }
 }
 
@@ -303,7 +320,6 @@ impl Logger {
             })
             .unwrap_or_else(|| "gwl_app".to_string());
 
-        // Recherche de config (priorité décroissante)
         let sources = vec![
             config_override.map(String::from),
             std::env::var("GWL_LOGGER_CONFIG").ok(),
@@ -311,11 +327,10 @@ impl Logger {
             Some("gwl_logger_conf.json".into()),
         ];
 
-        // Gestion des erreurs lors de la lecture des fichiers
         for src in sources.into_iter().flatten() {
             match std::fs::read_to_string(&src) {
                 Ok(cfg) => match serde_json::from_str::<LoggerConfig>(&cfg) {
-                    Ok(parsed) => return Ok(Self::from_config(prog.clone(), parsed)),
+                    Ok(parsed) => return Self::from_config(prog.clone(), parsed),
                     Err(e) => return Err(LoggerError::ConfigParse(e)),
                 },
                 Err(e) if e.kind() != std::io::ErrorKind::NotFound => {
@@ -325,52 +340,54 @@ impl Logger {
             }
         }
 
-        eprintln!("[gwl_logger] ⚠️ Aucun fichier de configuration trouvé — fallback sur /tmp/gwl_logger_default.log");
-        Ok(Self::from_config(prog, LoggerConfig::default()))
+        let default = LoggerConfig::default();
+        if let Some(path) = default.file.as_ref().and_then(|file| file.path.as_deref()) {
+            eprintln!(
+                "[gwl_logger] ⚠️ Aucun fichier de configuration trouvé — fallback sur {path}"
+            );
+        }
+        Self::from_config(prog, default)
     }
 
     pub fn init(prog: &str, cfg: LoggerConfig) -> Result<Self> {
-        Ok(Self::from_config(prog.to_string(), cfg))
+        Self::from_config(prog.to_string(), cfg)
     }
 
-    fn from_config(prog: String, cfg: LoggerConfig) -> Self {
-        let default = cfg
-            .default_level
-            .as_ref()
-            .and_then(|s| s.parse::<Level>().ok())
-            .unwrap_or(Level::Info);
+    fn from_config(prog: String, cfg: LoggerConfig) -> Result<Self> {
+        let default = configured_level(cfg.default_level.as_ref(), Level::Info, "default_level")?;
 
-        // Console
         let (console_enabled, min_console, color_console) = if let Some(c) = &cfg.console {
             let color_console = !matches!(c.facility.as_deref(), Some("no_color"));
             (
                 c.enabled,
-                c.level
-                    .as_ref()
-                    .and_then(|s| s.parse::<Level>().ok())
-                    .unwrap_or(default),
+                configured_level(c.level.as_ref(), default, "console.level")?,
                 color_console,
             )
         } else {
             (false, default, true)
         };
 
-        // File
-        let file_handle = cfg
-            .file
-            .as_ref()
-            .and_then(|f| f.path.as_ref())
-            .and_then(|path| OpenOptions::new().create(true).append(true).open(path).ok())
-            .map(|f| Arc::new(Mutex::new(f)));
+        let (file_handle, min_file) = if let Some(f) = &cfg.file {
+            let min_file = configured_level(f.level.as_ref(), default, "file.level")?;
+            let file_handle = if f.enabled {
+                let path = f.path.as_ref().ok_or(LoggerError::MissingFilePath)?;
+                let file = OpenOptions::new()
+                    .create(true)
+                    .append(true)
+                    .open(path)
+                    .map_err(|source| LoggerError::FileOpen {
+                        path: path.clone(),
+                        source,
+                    })?;
+                Some(Arc::new(Mutex::new(file)))
+            } else {
+                None
+            };
+            (file_handle, min_file)
+        } else {
+            (None, default)
+        };
 
-        let min_file = cfg
-            .file
-            .as_ref()
-            .and_then(|f| f.level.as_ref())
-            .and_then(|s| s.parse::<Level>().ok())
-            .unwrap_or(default);
-
-        // Syslog (Unix only)
         #[cfg(unix)]
         let syslog = {
             let mut min_syslog = default;
@@ -378,21 +395,17 @@ impl Logger {
 
             if let Some(s) = &cfg.syslog {
                 if s.enabled {
-                    min_syslog = s
-                        .level
-                        .as_ref()
-                        .and_then(|v| v.parse::<Level>().ok())
-                        .unwrap_or(default);
-                    writer = None; // Placeholder (future syslog impl)
+                    min_syslog = configured_level(s.level.as_ref(), default, "syslog.level")?;
+                    writer = None;
                 }
             }
             Some((min_syslog, writer))
         };
 
         #[cfg(not(unix))]
-        let _syslog: Option<(Level, Option<Arc<Mutex<()>>>)> = None; // silence le warning
+        let _syslog: Option<(Level, Option<Arc<Mutex<()>>>)> = None;
 
-        Self {
+        Ok(Self {
             prog,
             min_console,
             min_file,
@@ -409,10 +422,10 @@ impl Logger {
 
             #[cfg(unix)]
             syslog,
-        }
+        })
     }
 
-    pub fn log(&self, level: Level, msg: &str) {
+    pub fn try_log(&self, level: Level, msg: &str) -> Result<()> {
         let ts_fmt = self
             .timestamp_format
             .as_deref()
@@ -426,7 +439,7 @@ impl Logger {
         let delim = self.level_delimiter.as_deref().unwrap_or("[]");
         let (open, close) = if delim.len() == 2 {
             (
-                delim.chars().nth(0).unwrap_or('['),
+                delim.chars().next().unwrap_or('['),
                 delim.chars().nth(1).unwrap_or(']'),
             )
         } else {
@@ -439,14 +452,6 @@ impl Logger {
             now, self.prog, pid, open, lvl, close, msg
         );
 
-        /*
-        Level::Emerg | Level::Alert | Level::Crit | Level::Error => {
-                eprintln!("{color}{base}\x1b[0m");
-            }
-            _ => println!("{color}{base}\x1b[0m"),
-        }
-        */
-        // Console
         if self.console_enabled && self.enabled(level, self.min_console) {
             let is_tty = atty::is(atty::Stream::Stdout);
             if self.color_console && is_tty {
@@ -461,16 +466,13 @@ impl Logger {
             }
         }
 
-        // File
         if let Some(fh) = &self.file_handle {
             if self.enabled(level, self.min_file) {
-                if let Ok(mut f) = fh.lock() {
-                    let _ = writeln!(f, "{base}");
-                }
+                let mut file = fh.lock().map_err(|_| LoggerError::FileLockPoisoned)?;
+                writeln!(file, "{base}").map_err(LoggerError::FileWrite)?;
             }
         }
 
-        // Syslog (Unix only)
         cfg_if! {
             if #[cfg(unix)] {
                 if let Some((min_syslog, maybe_writer)) = &self.syslog {
@@ -480,23 +482,26 @@ impl Logger {
                                 let _ = match level {
                                     Level::Emerg => writer.emerg(msg),
                                     Level::Alert => writer.alert(msg),
-                                    Level::Crit  => writer.crit(msg),
+                                    Level::Crit => writer.crit(msg),
                                     Level::Error => writer.err(msg),
-                                    Level::Warn  => writer.warning(msg),
+                                    Level::Warn => writer.warning(msg),
                                     Level::Notice => writer.notice(msg),
-                                    Level::Info  => writer.info(msg),
+                                    Level::Info => writer.info(msg),
                                     Level::Debug | Level::Trace => writer.debug(msg),
                                 };
                             }
-                        } else {
-                            // Aucun writer configuré pour l’instant (placeholder)
-                            // Future: intégrer syslog::unix(Formatter3164::new())
                         }
                     }
                 }
-            } else {
-                // 💡 Future implémentation : Windows Event Log ou ETW
             }
+        }
+
+        Ok(())
+    }
+
+    pub fn log(&self, level: Level, msg: &str) {
+        if let Err(error) = self.try_log(level, msg) {
+            eprintln!("[gwl_logger] log delivery failed: {error}");
         }
     }
 
@@ -504,7 +509,6 @@ impl Logger {
         level <= min
     }
 
-    // === API conviviale ===
     pub fn emerg(&self, msg: &str) {
         self.log(Level::Emerg, msg);
     }
